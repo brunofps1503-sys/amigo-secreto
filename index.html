@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amigo secreto da família</title>
+<meta name="description" content="Toque para ver quem você tirou e escrever o que quer ganhar.">
+<meta property="og:title" content="Amigo secreto da família">
+<meta property="og:description" content="Toque para ver quem você tirou e escrever o que quer ganhar.">
+<meta property="og:type" content="website">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#C8102E">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Kalam:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --toalha:#C8102E; --papel:#fff; --pauta:#BBD3F2; --caneta:#1B3FA0;
+  --acao:#0B6B45; --acao-escuro:#084F33; --tinta:#22262B; --apoio:#545C66; --fundo:#EEF4FC; --erro:#A80D26;
+  --ui:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",Verdana,system-ui,sans-serif;
+  --mao:"Kalam","Comic Sans MS","Segoe Print",cursive;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--tinta); font:400 1.1875rem/1.5 var(--ui); min-height:100vh;
+  background:#fff;
+  background-image:linear-gradient(90deg,rgba(200,16,46,.62) 50%,transparent 50%),linear-gradient(rgba(200,16,46,.62) 50%,transparent 50%);
+  background-size:48px 48px;
+}
+#app{max-width:600px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3,p{margin:0}
+h2{font-size:1.625rem;line-height:1.2;font-weight:800;text-wrap:balance}
+h3{font-size:1.25rem;line-height:1.3;font-weight:800}
+a{color:var(--caneta)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid #F2A900;outline-offset:2px}
+[hidden]{display:none!important}
+
+/* topo: a toalha de mesa com o papel do título */
+.topo{padding:28px 20px 30px;display:flex;justify-content:center}
+.titulo{
+  background:var(--papel);padding:18px 26px 16px;text-align:center;transform:rotate(-1.5deg);
+  box-shadow:0 0 0 1px rgba(90,0,15,.25),0 4px 0 rgba(90,0,15,.35);max-width:100%;
+}
+.titulo h1{font:700 1.9rem/1.15 var(--mao);color:var(--caneta);overflow-wrap:anywhere;text-wrap:balance}
+.titulo p{text-wrap:balance;margin-top:6px;font-size:1.0625rem;line-height:1.35}
+.topo.baixo{padding:14px 16px}
+.topo.baixo .titulo{padding:8px 18px 5px;transform:none}
+.topo.baixo h1{font-size:1.25rem}
+
+.folha{box-shadow:0 0 0 1px rgba(90,0,15,.25);background:var(--papel);flex:1;padding:26px 20px 36px;display:flex;flex-direction:column;gap:22px}
+.bloco{display:flex;flex-direction:column;gap:14px}
+.ajuda{color:var(--apoio)}
+
+/* nomes: papeizinhos de caderno escritos à caneta */
+.nomes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;list-style:none;margin:0;padding:0}
+.nome{
+  width:100%;height:100%;min-height:84px;padding:10px 10px 22px;border:2px solid #9DB6DA;border-radius:3px;
+  background:linear-gradient(transparent calc(100% - 17px),var(--pauta) calc(100% - 17px),var(--pauta) calc(100% - 15px),transparent calc(100% - 15px)),#fff;
+  font:700 1.5rem/1.15 var(--mao);color:var(--caneta);overflow-wrap:anywhere;
+}
+.nome:hover,.nome:active{background-color:var(--fundo);border-color:var(--caneta)}
+
+/* botões */
+.botao{
+  display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;padding:12px 20px;
+  border:0;border-radius:12px;background:var(--acao);color:#fff;font-weight:800;font-size:1.25rem;line-height:1.2;
+  text-align:center;text-decoration:none;
+}
+.botao:hover{background:var(--acao-escuro)}
+.botao.claro{background:#fff;color:var(--acao);box-shadow:inset 0 0 0 2px var(--acao)}
+.botao.claro:hover{background:#EDF6F1}
+.botao.perigo{background:var(--erro)}
+.botao.menor{min-height:50px;font-size:1.0625rem;padding:8px 14px}
+.botao:disabled{opacity:.55;cursor:default}
+.botao svg{width:26px;height:26px;flex:none}
+.texto-botao{background:none;border:0;padding:10px 4px;margin:-10px -4px;color:var(--caneta);text-decoration:underline;text-underline-offset:3px;text-align:left}
+.lado{display:flex;gap:10px}.lado>*{flex:1}
+
+/* campos */
+label,.rotulo{font-weight:600;display:block;margin-bottom:6px}
+input,textarea,select{
+  width:100%;min-height:56px;padding:12px 14px;border:2px solid #7C8794;border-radius:10px;background:#fff;font-size:1.1875rem;
+}
+textarea{min-height:104px;resize:vertical;display:block}
+input:focus,textarea:focus,select:focus{border-color:var(--caneta);outline:3px solid var(--pauta)}
+.pin{font-size:2.25rem;font-weight:800;letter-spacing:.45em;text-align:center;padding-left:calc(14px + .45em);max-width:260px}
+.aviso-erro{color:var(--erro);font-weight:600}
+
+/* abas */
+.abas{display:grid;grid-template-columns:1fr 1fr;margin:-26px -20px 0;background:var(--fundo)}
+.abas button{border:0;background:none;min-height:66px;padding:8px;font-weight:600;font-size:1.1875rem;color:var(--caneta);border-bottom:5px solid transparent}
+.abas button[aria-selected=true]{background:#fff;color:var(--tinta);font-weight:800;border-bottom-color:var(--toalha)}
+
+/* o papelzinho que abre */
+.mesa{
+  margin:0 -20px;padding:26px 20px 30px;perspective:1100px;
+  background:#fff;background-image:linear-gradient(90deg,rgba(200,16,46,.62) 50%,transparent 50%),linear-gradient(rgba(200,16,46,.62) 50%,transparent 50%);
+  background-size:48px 48px;
+}
+.papelzinho{position:relative;width:min(100%,330px);margin:0 auto;display:block;padding:0;border:0;background:none;transform:rotate(-1.5deg);transform-style:preserve-3d;transition:margin-top .6s ease}
+.papelzinho.aberto{margin-top:128px;cursor:default}
+.metade{height:128px;background:linear-gradient(transparent 92px,var(--pauta) 92px,var(--pauta) 94px,transparent 94px),#fff;box-shadow:0 4px 0 rgba(90,0,15,.35);display:flex;align-items:center;justify-content:center;padding:16px 14px 10px}
+.metade.nome-tirado{font:700 2.25rem/1.05 var(--mao);color:var(--caneta);overflow-wrap:anywhere}
+.metade.nome-tirado.longo{font-size:1.6rem}
+.aba-papel{position:absolute;inset:0 0 auto 0;height:128px;transform-origin:50% 0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.35,.05,.25,1)}
+.aberto .aba-papel{transform:rotateX(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;background:#fff}
+.frente{flex-direction:column;gap:2px;font-weight:800;font-size:1.375rem;background:linear-gradient(#fff,#F1F4F8);border-top:2px solid #D5DCE5}
+.frente svg{width:34px;height:34px;color:var(--toalha)}
+.verso{transform:rotateX(180deg);font:700 1.6rem/1 var(--mao);color:var(--caneta);align-items:flex-end;padding-bottom:22px;border-bottom:2px solid #DDE4EC}
+@media (prefers-reduced-motion:reduce){.papelzinho,.aba-papel{transition:none}}
+
+/* lista de sugestões */
+.itens{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.itens>li{padding:18px 0;border-top:2px solid var(--pauta);display:flex;flex-direction:column;gap:12px}
+.itens>li:last-child{border-bottom:2px solid var(--pauta)}
+.item-texto{font-size:1.25rem;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.item-foto{display:block;padding:0;border:0;background:none;align-self:flex-start;max-width:100%}
+.item-foto img,.previa img{display:block;max-width:100%;max-height:300px;border-radius:8px}
+.vazio{background:var(--fundo);padding:20px;border-radius:10px}
+.previa{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.chamada{background:#FFF1C9;padding:16px 18px;border-radius:10px;display:flex;flex-direction:column;gap:12px}
+
+/* organizador */
+.secao{display:flex;flex-direction:column;gap:14px;padding-bottom:30px;border-bottom:2px solid var(--pauta)}
+.pessoas{list-style:none;margin:0;padding:0}
+.pessoas>li{border-top:1px solid #C9D3DF;padding:10px 0}
+.pessoa{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pessoa strong{display:block;overflow-wrap:anywhere}
+.pessoa small{font-size:1rem;color:var(--apoio);display:block;line-height:1.35}
+.opcoes{background:var(--fundo);border-radius:10px;padding:16px;margin:10px 0 6px;display:flex;flex-direction:column;gap:12px}
+.mensagem{white-space:pre-wrap;background:#E3F7DA;border-radius:10px;padding:16px;overflow-wrap:anywhere;font-size:1.0625rem}
+.passos{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:12px}
+code{background:var(--fundo);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+
+.rodape{position:relative;box-shadow:-1px 0 0 rgba(90,0,15,.25),1px 0 0 rgba(90,0,15,.25);background:var(--papel);padding:0 20px 28px;font-size:1.0625rem;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.recado{
+  position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));z-index:5;
+  background:var(--tinta);color:#fff;border-radius:12px;padding:16px 18px;font-weight:600;
+}
+.recado.ruim{background:var(--erro)}
+dialog{border:0;padding:0;background:none;max-width:100vw;max-height:100vh}
+dialog::backdrop{background:rgba(0,0,0,.85)}
+dialog img{display:block;max-width:94vw;max-height:80vh;margin:0 auto 14px;border-radius:8px}
+dialog .botao{max-width:300px;margin:0 auto}
+@media (min-width:640px){.folha{padding-left:36px;padding-right:36px}.abas{margin-left:-36px;margin-right:-36px}.mesa{margin:0 -36px}.rodape{padding-left:36px;padding-right:36px}.nomes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="recado" class="recado" role="status" hidden></div>
+<dialog id="foto-grande" aria-label="Foto ampliada"></dialog>
+<noscript><p style="background:#fff;padding:20px">Este site precisa de JavaScript ligado no navegador.</p></noscript>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+/* ------------------------------------------------------------ utilidades */
+const $app = document.getElementById("app");
+
+// Monta elementos sem usar innerHTML, então nada que alguém digite vira código.
+function el(tag, props, ...filhos){
+  const n = document.createElement(tag);
+  for (const [k,v] of Object.entries(props || {})){
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (k === "class") n.className = v;
+    else if (k in n && !k.includes("-") && k !== "list") n[k] = v;
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  n.append(...filhos.flat(9).filter(f => f != null && f !== false));
+  return n;
+}
+function icone(caminho){
+  const s = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  s.setAttribute("viewBox","0 0 24 24"); s.setAttribute("fill","none"); s.setAttribute("stroke","currentColor");
+  s.setAttribute("stroke-width","2"); s.setAttribute("stroke-linecap","round"); s.setAttribute("stroke-linejoin","round");
+  s.setAttribute("aria-hidden","true");
+  const p = document.createElementNS("http://www.w3.org/2000/svg","path"); p.setAttribute("d", caminho); s.append(p);
+  return s;
+}
+const ICONE = {
+  camera:"M3 8h4l2-3h6l2 3h4v11H3zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
+  dedo:"M9 11V5a1.8 1.8 0 0 1 3.6 0v5.5M12.6 10.5a1.7 1.7 0 0 1 3.4 0v1M16 11.5a1.6 1.6 0 0 1 3.2 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4.5 14.600a1.600 1.600 0 0 1 2.600-1.800L9 15"
+};
+
+const guarda = {
+  ler(k){ try { return localStorage.getItem("as_"+k); } catch { return memoria[k] ?? null; } },
+  por(k,v){ memoria[k]=v; try { localStorage.setItem("as_"+k, v); } catch {} },
+  tirar(k){ delete memoria[k]; try { localStorage.removeItem("as_"+k); } catch {} }
+};
+const memoria = {};
+
+let relogio;
+function recado(texto, ruim){
+  const r = document.getElementById("recado");
+  r.textContent = texto; r.className = "recado" + (ruim ? " ruim" : ""); r.hidden = false;
+  clearTimeout(relogio); relogio = setTimeout(() => r.hidden = true, ruim ? 7000 : 3500);
+}
+
+/* ------------------------------------------------------ conversa com o banco */
+const cfg = window.AMIGO_SECRETO || {};
+const URL_BANCO = String(cfg.url || "").trim().replace(/\/(rest\/v1)?\/*$/,"").replace(/\/rest\/v1$/,"");
+const CHAVE = String(cfg.chave || "").trim();
+
+class Falha extends Error { constructor(m, codigo){ super(m); this.codigo = codigo; } }
+
+async function banco(funcao, dados){
+  let r;
+  try {
+    r = await fetch(URL_BANCO + "/rest/v1/rpc/" + funcao, {
+      method:"POST", headers:{ "apikey":CHAVE, "Content-Type":"application/json" }, body:JSON.stringify(dados || {})
+    });
+  } catch { throw new Falha("Sem internet no momento. Confira a conexão e tente de novo.", "REDE"); }
+  const bruto = await r.text();
+  let corpo = null; try { corpo = bruto ? JSON.parse(bruto) : null; } catch {}
+  if (r.ok) return corpo;
+  const codigo = corpo && corpo.code;
+  if (codigo === "P0001" || codigo === "AS401") throw new Falha(corpo.message, codigo);
+  if (codigo === "PGRST202" || r.status === 404) throw new Falha("O banco ainda não foi preparado: falta rodar o arquivo banco.sql no Supabase.", "SEMBANCO");
+  if (r.status === 401) throw new Falha("A chave do arquivo config.js não foi aceita pelo Supabase.", "CHAVE");
+  throw new Falha("Não deu certo agora. Espere um pouco e tente de novo.", codigo);
+}
+
+// Executa a ação de um botão: trava o botão enquanto espera e mostra o erro se houver.
+async function acao(botao, espera, fazer){
+  const antes = [...botao.childNodes]; botao.disabled = true; if (espera) botao.replaceChildren(espera);
+  try { return await fazer(); }
+  catch (e) {
+    if (e.codigo === "AS401") { sair(e.message); return; }
+    if (!(e instanceof Falha)) console.error(e);
+    recado(e instanceof Falha ? e.message : "Não deu certo. Tente de novo.", true);
+  }
+  finally { botao.disabled = false; if (espera) botao.replaceChildren(...antes); }
+}
+
+/* ------------------------------------------------------------- estado */
+let pub = null;                       // dados que todos podem ver
+let eu = null;                        // { nome, itens }
+let aba = null;                       // "tirei" | "lista"
+const modoOrganizador = () => location.hash === "#organizador";
+
+function sair(msg){
+  const chave = modoOrganizador() ? "org" : "token";
+  const t = guarda.ler(chave); guarda.tirar(chave);
+  if (chave === "token") { eu = null; aba = null; }
+  if (t) banco("as_sair", { p_token:t }).catch(() => {});
+  iniciar().then(() => msg && recado(msg, true));
+}
+
+/* ------------------------------------------------------------- moldura */
+function detalhesDaFesta(p){
+  const partes = [];
+  if (p.data) {
+    const [a,m,d] = p.data.split("-").map(Number);
+    partes.push(new Date(a, m-1, d).toLocaleDateString("pt-BR", { weekday:"long", day:"numeric", month:"long" }));
+  }
+  if (p.local) partes.push(p.local);
+  const linhas = [];
+  if (partes.length) { const s = partes.join(", "); linhas.push(s[0].toUpperCase() + s.slice(1)); }
+  if (p.valor) linhas.push("Valor do presente: " + p.valor);
+  return linhas;
+}
+function tela(conteudo, op = {}){
+  const nome = (pub && pub.nome) || "Amigo secreto";
+  if (pub && pub.nome) document.title = pub.nome;
+  $app.replaceChildren(
+    el("header", { class:"topo" + (op.baixo ? " baixo" : "") },
+      el("div", { class:"titulo" }, el("h1", {}, nome),
+        !op.baixo && pub && detalhesDaFesta(pub).map(l => el("p", {}, l)))),
+    el("main", { class:"folha" }, conteudo),
+    op.rodape ? el("footer", { class:"rodape" }, op.rodape) : ""
+  );
+  window.scrollTo(0, 0);
+}
+const linkOrganizador = () => el("button", { class:"texto-botao", onclick:() => { location.hash = "organizador"; } }, "Sou o organizador");
+
+/* ------------------------------------------------------------- começo */
+async function iniciar(){
+  if (!/^https?:\/\//.test(URL_BANCO) || !CHAVE || CHAVE.startsWith("COLE_")) return telaInstalar();
+  if (chaveSecreta(CHAVE)) return telaInstalar("A chave que está no config.js é a secreta, que dá acesso total ao banco. Troque pela chave publishable (ou anon) e gere uma nova chave secreta no Supabase.");
+  if (!pub) $app.replaceChildren(el("main", { class:"folha" }, el("p", {}, "Abrindo…")));
+  try { pub = await banco("as_publico"); }
+  catch (e) { return telaFalha(e); }
+  if (!pub.configurado) return telaCriar();
+  if (modoOrganizador()) return guarda.ler("org") ? abrirPainel() : telaSenhaOrganizador();
+  if (guarda.ler("token")) return abrirMinhaArea();
+  telaNomes();
+}
+function chaveSecreta(c){
+  if (c.startsWith("sb_secret_")) return true;
+  try { return JSON.parse(atob(c.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).role === "service_role"; } catch { return false; }
+}
+function telaFalha(e){
+  tela([ el("h2", {}, "O site não abriu"), el("p", {}, e.message),
+    el("button", { class:"botao", onclick:ev => acao(ev.currentTarget, "Tentando…", iniciar) }, "Tentar de novo") ]);
+}
+function telaInstalar(alerta){
+  tela([
+    el("h2", {}, "Falta ligar o site ao banco de dados"),
+    alerta && el("p", { class:"aviso-erro" }, alerta),
+    el("ol", { class:"passos" },
+      el("li", {}, "Crie um projeto gratuito em supabase.com."),
+      el("li", {}, "Abra o SQL Editor, cole o conteúdo do arquivo ", el("code", {}, "banco.sql"), " e clique em Run."),
+      el("li", {}, "Copie a Project URL e a chave publishable para o arquivo ", el("code", {}, "config.js"), "."),
+      el("li", {}, "Envie o ", el("code", {}, "config.js"), " de novo para o GitHub e recarregue esta página.")),
+    el("p", { class:"ajuda" }, "O passo a passo completo está no arquivo LEIA-ME.md.")
+  ]);
+}
+
+/* ------------------------------------------------- participante: entrar */
+function telaNomes(){
+  const pessoas = pub.participantes;
+  tela([
+    el("div", {}, el("h2", {}, "Quem é você?"), pessoas.length > 0 && el("p", { class:"ajuda" }, "Toque no seu nome.")),
+    pessoas.length
+      ? el("ul", { class:"nomes" }, pessoas.map(p => el("li", {}, el("button", { class:"nome", onclick:() => telaPin(p) }, p.nome))))
+      : el("p", { class:"vazio" }, "O organizador ainda está colocando os nomes. Volte daqui a pouco.")
+  ], { rodape:linkOrganizador() });
+}
+function telaPin(p){
+  const novo = !p.entrou;
+  const erro = el("p", { class:"aviso-erro", role:"alert", hidden:true });
+  const campo = el("input", { id:"pin", class:"pin", type:"text", inputMode:"numeric", maxLength:4, autocomplete:"off",
+    oninput:() => { campo.value = campo.value.replace(/\D/g,""); erro.hidden = true; } });
+  const botao = el("button", { class:"botao", type:"submit" }, "Entrar");
+  const form = el("form", { class:"bloco", noValidate:true, onsubmit:ev => {
+    ev.preventDefault();
+    if (campo.value.length !== 4) { erro.textContent = "A senha precisa ter 4 números."; erro.hidden = false; campo.focus(); return; }
+    acao(botao, "Entrando…", async () => {
+      const r = await banco("as_entrar", { p_id:p.id, p_pin:campo.value });
+      if (!r.ok) { erro.textContent = r.erro; erro.hidden = false; campo.value = ""; campo.focus(); return; }
+      guarda.por("token", r.token); aba = null;
+      await abrirMinhaArea();
+    });
+  }},
+    el("div", {}, el("label", { htmlFor:"pin" }, novo ? "Escolha 4 números" : "Seus 4 números"), campo), erro, botao);
+  tela([
+    el("div", { class:"bloco" },
+      el("h2", {}, novo ? "Oi, " + p.nome + "! Crie sua senha" : "Oi, " + p.nome + "! Qual é a sua senha?"),
+      el("p", {}, novo ? "São só 4 números, para ninguém espiar quem você tirou. Escolha um número fácil de lembrar."
+                       : "São os 4 números que você escolheu na primeira vez.")),
+    form,
+    el("button", { class:"texto-botao", onclick:telaNomes }, "Não sou " + p.nome + ", voltar")
+  ], { baixo:true });
+  campo.focus();
+}
+
+/* ------------------------------------------- participante: área pessoal */
+async function abrirMinhaArea(){
+  try { eu = await banco("as_minha_lista", { p_token:guarda.ler("token") }); }
+  catch (e) {
+    if (e.codigo !== "AS401") return telaFalha(e);
+    guarda.tirar("token"); eu = null; telaNomes(); recado(e.message, true); return;
+  }
+  // se a senha foi criada agora, atualiza o que já tínhamos em memória
+  for (const p of pub.participantes) if (p.nome === eu.nome) p.entrou = true;
+  telaPessoal(aba || (pub.sorteado_em ? "tirei" : "lista"));
+}
+function telaPessoal(qual){
+  aba = qual;
+  const botaoAba = (id, texto) => el("button", { role:"tab", "aria-selected":String(aba === id), onclick:() => telaPessoal(id) }, texto);
+  tela([
+    el("div", { class:"abas", role:"tablist" }, botaoAba("tirei", "Quem eu tirei"), botaoAba("lista", "Minha lista")),
+    aba === "tirei" ? blocoTirei() : blocoMinhaLista()
+  ], { baixo:true, rodape:el("button", { class:"texto-botao", onclick:() => sair() }, "Você entrou como " + eu.nome + ". Trocar de pessoa") });
+}
+
+function blocoTirei(){
+  const festa = detalhesDaFesta(pub);
+  const infoFesta = festa.length ? el("div", {}, festa.map(l => el("p", { class:"ajuda" }, l))) : null;
+  if (!pub.sorteado_em) return [
+    el("div", { class:"bloco" }, el("h2", {}, "O sorteio ainda não aconteceu"),
+      el("p", {}, "Assim que sair, o nome de quem você tirou aparece aqui. Enquanto isso, conte o que você quer ganhar."),
+      el("button", { class:"botao", onclick:() => telaPessoal("lista") }, "Escrever minha lista")), infoFesta];
+
+  const depois = el("div", { class:"bloco" });
+  const nomeTirado = el("div", { class:"metade nome-tirado", "aria-live":"polite" });
+  const papel = el("button", { class:"papelzinho", type:"button", "aria-label":"Abrir o papelzinho e ver quem você tirou" },
+    nomeTirado,
+    el("div", { class:"aba-papel" },
+      el("div", { class:"face frente" }, icone(ICONE.dedo), el("span", {}, "Toque para abrir")),
+      el("div", { class:"face verso" }, "Você tirou")));
+  const fechar = () => {
+    papel.classList.remove("aberto"); papel.setAttribute("aria-label", "Abrir o papelzinho e ver quem você tirou");
+    depois.replaceChildren(chamadaListaVazia() || ""); setTimeout(() => nomeTirado.replaceChildren(), 500);
+  };
+  papel.addEventListener("click", () => {
+    if (papel.classList.contains("aberto")) return;
+    acao(papel, null, async () => {
+      const r = await banco("as_meu_amigo", { p_token:guarda.ler("token") });
+      if (!r.sorteado) { pub = await banco("as_publico"); telaPessoal("tirei"); recado("O sorteio foi desfeito. Aguarde o novo sorteio."); return; }
+      nomeTirado.textContent = r.nome; nomeTirado.classList.toggle("longo", r.nome.length > 14);
+      papel.classList.add("aberto"); papel.setAttribute("aria-label", "Você tirou " + r.nome);
+      depois.replaceChildren(
+        el("h2", {}, "O que " + r.nome + " quer ganhar"),
+        r.itens.length ? listaDeItens(r.itens)
+          : el("p", { class:"vazio" }, r.nome + " ainda não escreveu nada. Volte aqui outro dia para ver se apareceu alguma sugestão."),
+        el("button", { class:"botao claro", onclick:fechar }, "Fechar o papelzinho"),
+        chamadaListaVazia() || "");
+    });
+  });
+  depois.append(chamadaListaVazia() || "");
+  return [ el("h2", {}, "Seu papelzinho está aqui"), el("div", { class:"mesa" }, papel), depois, infoFesta ];
+}
+function chamadaListaVazia(){
+  if (eu.itens.length) return null;
+  return el("div", { class:"chamada" },
+    el("p", {}, "Sua lista está vazia. Ajude quem tirou você: escreva o que gostaria de ganhar."),
+    el("button", { class:"botao menor", onclick:() => telaPessoal("lista") }, "Escrever minha lista"));
+}
+
+/* lista de sugestões */
+const ACHA_LINK = /(https?:\/\/[^\s<>"]+|www\.[^\s<>"]+\.[^\s<>"]+)/gi;
+function separarLinks(texto){
+  const links = [];
+  const resto = (texto || "").replace(ACHA_LINK, achado => {
+    const limpo = achado.replace(/[.,;:!?)\]]+$/,"");
+    try { const u = new URL(/^http/i.test(limpo) ? limpo : "https://" + limpo); links.push(u); } catch { return achado; }
+    return achado.slice(limpo.length).replace(/^[.,;:!?]+$/,"");
+  }).replace(/[ \t]{2,}/g," ").trim();
+  return { links, resto };
+}
+function listaDeItens(itens, apagar){
+  return el("ul", { class:"itens" }, itens.map(i => {
+    const { links, resto } = separarLinks(i.texto);
+    return el("li", {},
+      resto && el("p", { class:"item-texto" }, resto),
+      i.foto && el("button", { class:"item-foto", type:"button", "aria-label":"Ver foto maior", onclick:() => ampliar(i.foto) }, el("img", { src:i.foto, alt:"Foto do presente sugerido" })),
+      links.map(u => el("a", { class:"botao claro menor", href:u.href, target:"_blank", rel:"noopener noreferrer" },
+        "Ver no site " + u.hostname.replace(/^www\./,""))),
+      apagar && apagar(i));
+  }));
+}
+function ampliar(src){
+  const d = document.getElementById("foto-grande");
+  d.replaceChildren(el("img", { src, alt:"Foto do presente sugerido" }), el("button", { class:"botao", onclick:() => d.close() }, "Fechar foto"));
+  d.onclick = ev => { if (ev.target === d) d.close(); };
+  d.showModal();
+}
+
+let fotoNova = null;
+function blocoMinhaLista(){
+  const texto = el("textarea", { id:"sugestao", maxLength:2000, placeholder:"Ex.: camiseta azul tamanho M",
+    oninput:() => guarda.por("rascunho", texto.value) });
+  texto.value = guarda.ler("rascunho") || "";
+  const previa = el("div", { class:"previa" });
+  const arquivo = el("input", { type:"file", accept:"image/*", hidden:true, onchange:() => {
+    const f = arquivo.files[0]; arquivo.value = ""; if (!f) return;
+    acao(botaoFoto, "Preparando a foto…", async () => { fotoNova = await reduzirFoto(f); mostrarPrevia(); });
+  }});
+  const botaoFoto = el("button", { class:"botao claro", type:"button", onclick:() => arquivo.click() }, icone(ICONE.camera), "Colocar uma foto");
+  const mostrarPrevia = () => {
+    previa.replaceChildren(...(fotoNova ? [ el("img", { src:fotoNova, alt:"Foto escolhida" }),
+      el("button", { class:"texto-botao", type:"button", onclick:() => { fotoNova = null; mostrarPrevia(); } }, "Tirar a foto") ] : []));
+    previa.hidden = !fotoNova; botaoFoto.lastChild.textContent = fotoNova ? "Trocar a foto" : "Colocar uma foto";
+  };
+  const lugarDaLista = el("div", { class:"bloco" });
+  const mostrarLista = () => lugarDaLista.replaceChildren(...(eu.itens.length
+    ? [ el("h2", {}, "Sua lista até agora"), listaDeItens(eu.itens, botaoApagar) ] : []));
+  const botaoApagar = item => {
+    const caixa = el("div", {});
+    const normal = () => caixa.replaceChildren(el("button", { class:"texto-botao", type:"button", onclick:perguntar }, "Apagar"));
+    const perguntar = () => caixa.replaceChildren(el("p", { class:"rotulo" }, "Apagar esta sugestão?"),
+      el("div", { class:"lado" },
+        el("button", { class:"botao menor perigo", type:"button", onclick:ev => acao(ev.currentTarget, "Apagando…", async () => {
+          eu.itens = await banco("as_apagar", { p_token:guarda.ler("token"), p_item:item.id }); mostrarLista(); recado("Sugestão apagada.");
+        })}, "Sim, apagar"),
+        el("button", { class:"botao menor claro", type:"button", onclick:normal }, "Não")));
+    normal(); return caixa;
+  };
+  const enviar = el("button", { class:"botao", type:"submit" }, "Adicionar à minha lista");
+  const form = el("form", { class:"bloco", noValidate:true, onsubmit:ev => {
+    ev.preventDefault();
+    if (!texto.value.trim() && !fotoNova) { recado("Escreva alguma coisa ou coloque uma foto primeiro.", true); texto.focus(); return; }
+    acao(enviar, "Adicionando…", async () => {
+      eu.itens = await banco("as_adicionar", { p_token:guarda.ler("token"), p_texto:texto.value, p_foto:fotoNova });
+      texto.value = ""; guarda.tirar("rascunho"); fotoNova = null; mostrarPrevia(); mostrarLista();
+      recado("Pronto! Quem tirou você já pode ver.");
+      lugarDaLista.scrollIntoView({ behavior:"smooth", block:"start" });
+    });
+  }}, el("div", {}, el("label", { htmlFor:"sugestao" }, "Escreva o presente ou cole o link da loja"), texto), previa, arquivo, botaoFoto, enviar);
+  mostrarPrevia(); mostrarLista();
+  return [ el("div", {}, el("h2", {}, "O que você quer ganhar?"), el("p", { class:"ajuda" }, "Coloque quantas sugestões quiser, uma de cada vez. Só quem tirou você vai ver.")), form, lugarDaLista ];
+}
+
+// Diminui a foto no próprio celular, para abrir rápido e não gastar o plano de dados de ninguém.
+async function reduzirFoto(arquivo){
+  const endereco = URL.createObjectURL(arquivo);
+  try {
+    const img = new Image(); img.src = endereco;
+    await new Promise((ok, erro) => { img.onload = ok; img.onerror = () => erro(new Falha("Não deu para abrir essa foto. Tente outra, ou tire um print dela.")); });
+    for (const [lado, qualidade] of [[1100,.74],[900,.6],[700,.5]]) {
+      const escala = Math.min(1, lado / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.naturalWidth * escala)); c.height = Math.max(1, Math.round(img.naturalHeight * escala));
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      const saida = c.toDataURL("image/jpeg", qualidade);
+      if (saida.length < 450000) return saida;
+      var ultima = saida;
+    }
+    return ultima;
+  } finally { URL.revokeObjectURL(endereco); }
+}
+
+/* --------------------------------------------------------- organizador */
+const voltarAoSite = () => el("button", { class:"texto-botao", onclick:() => { history.replaceState(null, "", location.pathname + location.search); iniciar(); } }, "Voltar para o site");
+
+function telaCriar(){
+  const nome = el("input", { id:"c-nome", maxLength:80, value:"Amigo secreto da família" });
+  const senha = el("input", { id:"c-senha", type:"text", autocomplete:"off", autocapitalize:"off" });
+  const botao = el("button", { class:"botao", type:"submit" }, "Criar amigo secreto");
+  tela([
+    el("div", { class:"bloco" }, el("h2", {}, "Vamos criar o amigo secreto"),
+      el("p", {}, "Esta tela é do organizador e só aparece uma vez. Crie antes de mandar o link para a família.")),
+    el("form", { class:"bloco", noValidate:true, onsubmit:ev => { ev.preventDefault(); acao(botao, "Criando…", async () => {
+      const r = await banco("as_criar", { p_nome:nome.value, p_senha:senha.value });
+      guarda.por("org", r.token); history.replaceState(null, "", "#organizador"); await iniciar();
+    }); }},
+      el("div", {}, el("label", { htmlFor:"c-nome" }, "Nome que aparece no topo"), nome),
+      el("div", {}, el("label", { htmlFor:"c-senha" }, "Senha do organizador (6 letras ou números, no mínimo)"), senha), botao)
+  ]);
+}
+function telaSenhaOrganizador(){
+  const senha = el("input", { id:"o-senha", type:"password", autocomplete:"current-password" });
+  const erro = el("p", { class:"aviso-erro", role:"alert", hidden:true });
+  const botao = el("button", { class:"botao", type:"submit" }, "Entrar");
+  tela([ el("h2", {}, "Área do organizador"),
+    el("form", { class:"bloco", noValidate:true, onsubmit:ev => { ev.preventDefault(); acao(botao, "Entrando…", async () => {
+      const r = await banco("as_org_entrar", { p_senha:senha.value });
+      if (!r.ok) { erro.textContent = r.erro; erro.hidden = false; senha.value = ""; senha.focus(); return; }
+      guarda.por("org", r.token); await abrirPainel();
+    }); }}, el("div", {}, el("label", { htmlFor:"o-senha" }, "Senha do organizador"), senha), erro, botao)
+  ], { baixo:true, rodape:voltarAoSite() });
+  senha.focus();
+}
+
+let painel = null, pessoaAberta = null, fila = Promise.resolve();
+async function abrirPainel(manterRolagem){
+  try { painel = await banco("as_org_painel", { p_token:guarda.ler("org") }); }
+  catch (e) { if (e.codigo !== "AS401") return telaFalha(e); guarda.tirar("org"); return telaSenhaOrganizador(); }
+  pub = { ...pub, nome:painel.nome, data:painel.data, local:painel.local, valor:painel.valor, sorteado_em:painel.sorteado_em,
+          participantes:painel.participantes.map(({id,nome,entrou}) => ({id,nome,entrou})) };
+  const y = window.scrollY; telaPainel(); if (manterRolagem) window.scrollTo(0, y);
+}
+const org = (botao, espera, funcao, dados, aviso) => acao(botao, espera, async () => {
+  await fila;
+  const soltos = document.getElementById("novos");
+  if (funcao === "as_org_sortear" && soltos && soltos.value.trim()) {
+    soltos.focus(); throw new Falha("Você escreveu nomes, mas ainda não tocou em Adicionar.");
+  }
+  const digitado = funcao !== "as_org_adicionar" && soltos ? soltos.value : "";
+  await banco(funcao, { p_token:guarda.ler("org"), ...dados }); await abrirPainel(true);
+  if (digitado && document.getElementById("novos")) document.getElementById("novos").value = digitado; if (aviso) recado(aviso); return true;
+});
+
+function telaPainel(){
+  tela([ secaoPessoas(), secaoDetalhes(), secaoRestricoes(), secaoSorteio(), secaoMensagem() ],
+    { baixo:true, rodape:[ voltarAoSite(), el("button", { class:"texto-botao", onclick:() => sair() }, "Sair da área do organizador") ] });
+}
+function secaoPessoas(){
+  const feito = !!painel.sorteado_em, n = painel.participantes.length;
+  const campo = el("textarea", { id:"novos", placeholder:"Ex.: Vó Lourdes, Tio Beto, Carol" });
+  const botao = el("button", { class:"botao claro", type:"button", onclick:() => {
+    const nomes = campo.value.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+    if (!nomes.length) return recado("Escreva pelo menos um nome.", true);
+    org(botao, "Adicionando…", "as_org_adicionar", { p_nomes:nomes }, nomes.length > 1 ? "Nomes adicionados." : "Nome adicionado.");
+  }}, "Adicionar");
+  const situacao = p => {
+    const partes = [ p.entrou ? (p.sugestoes ? p.sugestoes + (p.sugestoes > 1 ? " sugestões na lista" : " sugestão na lista") : "entrou, mas a lista está vazia") : "ainda não entrou" ];
+    if (feito && p.entrou) partes.push(p.viu ? "já abriu o papelzinho" : "não abriu o papelzinho");
+    const s = partes.join("; "); return s[0].toUpperCase() + s.slice(1);
+  };
+  return el("section", { class:"secao" },
+    el("div", {}, el("h2", {}, "Quem participa"), n > 0 && el("p", { class:"ajuda" }, n + (n > 1 ? " pessoas" : " pessoa"))),
+    n > 0 && el("ul", { class:"pessoas" }, painel.participantes.map(p => el("li", {},
+      el("div", { class:"pessoa" }, el("div", {}, el("strong", {}, p.nome), el("small", {}, situacao(p))),
+        el("button", { class:"texto-botao", "aria-expanded":String(pessoaAberta === p.id), "aria-label":"Opções de " + p.nome,
+          onclick:() => { pessoaAberta = pessoaAberta === p.id ? null : p.id; const y = scrollY; telaPainel(); scrollTo(0, y); } }, pessoaAberta === p.id ? "Fechar" : "Opções")),
+      pessoaAberta === p.id && opcoesDaPessoa(p, feito)))),
+    feito ? el("p", { class:"ajuda" }, "Para incluir ou remover alguém, é preciso desfazer o sorteio.")
+      : [ el("div", {}, el("label", { htmlFor:"novos" }, "Adicionar nomes (separe com vírgula)"), campo), botao ]);
+}
+function opcoesDaPessoa(p, feito){
+  const nome = el("input", { value:p.nome, maxLength:40, "aria-label":"Nome de " + p.nome });
+  return el("div", { class:"opcoes" }, nome,
+    el("button", { class:"botao claro menor", onclick:ev => org(ev.currentTarget, "Salvando…", "as_org_renomear", { p_id:p.id, p_nome:nome.value }, "Nome salvo.") }, "Salvar nome"),
+    p.entrou && el("button", { class:"botao claro menor", onclick:ev => org(ev.currentTarget, "Zerando…", "as_org_zerar_senha", { p_id:p.id }, p.nome + " pode criar uma senha nova.") }, "Esqueceu a senha: zerar"),
+    !feito && comConfirmacao("Remover " + p.nome, "Remover " + p.nome + " e apagar a lista?", "Sim, remover",
+      b => { pessoaAberta = null; return org(b, "Removendo…", "as_org_remover", { p_id:p.id }, p.nome + " saiu da lista."); }));
+}
+function comConfirmacao(texto, pergunta, sim, fazer){
+  const caixa = el("div", {});
+  const normal = () => caixa.replaceChildren(el("button", { class:"botao claro menor", type:"button", onclick:perguntar }, texto));
+  const perguntar = () => caixa.replaceChildren(el("p", { class:"rotulo" }, pergunta), el("div", { class:"lado" },
+    el("button", { class:"botao perigo menor", type:"button", onclick:ev => fazer(ev.currentTarget) }, sim),
+    el("button", { class:"botao claro menor", type:"button", onclick:normal }, "Cancelar")));
+  normal(); return caixa;
+}
+function secaoDetalhes(){
+  const c = (id, rotulo, props) => { const i = el("input", { id, ...props }); return [ i, el("div", {}, el("label", { htmlFor:id }, rotulo), i) ]; };
+  const [nome, cNome] = c("d-nome", "Nome que aparece no topo", { value:painel.nome, maxLength:80 });
+  const [data, cData] = c("d-data", "Dia da troca", { type:"date", value:painel.data || "" });
+  const [local, cLocal] = c("d-local", "Lugar", { value:painel.local || "", maxLength:120, placeholder:"Ex.: casa da vó" });
+  const [valor, cValor] = c("d-valor", "Valor combinado", { value:painel.valor || "", maxLength:60, placeholder:"Ex.: até R$ 80" });
+  // Salva sozinho ao sair de cada campo, para nada se perder se a pessoa esquecer de um botão.
+  const salvar = () => {
+    if (data.value && data.value < "2020") return;   // ano ainda sendo digitado
+    const d = { nome:nome.value.trim(), data:data.value || null, local:local.value.trim(), valor:valor.value.trim() };
+    if (!d.nome) { nome.value = painel.nome; return recado("O nome não pode ficar vazio.", true); }
+    fila = fila.then(() => banco("as_org_detalhes", { p_token:guarda.ler("org"), p_nome:d.nome, p_data:d.data, p_local:d.local, p_valor:d.valor }))
+      .then(() => {
+        Object.assign(painel, d); Object.assign(pub, d);
+        const m = document.getElementById("mensagens"); if (m) m.replaceWith(secaoMensagem());
+        const t = document.querySelector(".titulo h1"); if (t) t.textContent = d.nome;
+        recado("Detalhes salvos.");
+      }).catch(e => e.codigo === "AS401" ? sair(e.message) : recado(e.message, true));
+  };
+  for (const i of [nome, data, local, valor]) i.addEventListener("change", salvar);
+  return el("section", { class:"secao" }, el("div", {}, el("h2", {}, "Detalhes da troca"), el("p", { class:"ajuda" }, "Opcional. Salva sozinho conforme você preenche.")), cNome, cData, cLocal, cValor);
+}
+function secaoRestricoes(){
+  const feito = !!painel.sorteado_em, ps = painel.participantes;
+  if (ps.length < 4 || (feito && !painel.restricoes.length)) return null;
+  const escolha = rotulo => el("select", { "aria-label":rotulo }, el("option", { value:"" }, "Escolha…"), ps.map(p => el("option", { value:p.id }, p.nome)));
+  const a = escolha("Primeira pessoa"), b = escolha("Segunda pessoa");
+  const botao = el("button", { class:"botao claro", type:"button", onclick:() => {
+    if (!a.value || !b.value) return recado("Escolha as duas pessoas.", true);
+    org(botao, "Salvando…", "as_org_restringir", { p_a:a.value, p_b:b.value, p_proibir:true });
+  }}, "Esses dois não podem se tirar");
+  return el("section", { class:"secao" },
+    el("div", {}, el("h2", {}, "Quem não pode tirar quem"), el("p", { class:"ajuda" }, "Opcional. Útil para casais, que já trocam presente entre si.")),
+    painel.restricoes.length > 0 && el("ul", { class:"pessoas" }, painel.restricoes.map(r => el("li", {}, el("div", { class:"pessoa" },
+      el("span", {}, r.nome_a + " e " + r.nome_b),
+      !feito && el("button", { class:"texto-botao", onclick:ev => org(ev.currentTarget, "…", "as_org_restringir", { p_a:r.a, p_b:r.b, p_proibir:false }) }, "Remover"))))),
+    !feito && [ el("div", { class:"lado" }, a, b), botao ]);
+}
+function secaoSorteio(){
+  const n = painel.participantes.length;
+  if (painel.sorteado_em) return el("section", { class:"secao" }, el("h2", {}, "Sorteio feito"),
+    el("p", {}, "Em " + new Date(painel.sorteado_em).toLocaleString("pt-BR", { day:"numeric", month:"long", hour:"2-digit", minute:"2-digit" }) + ". Nem você vê quem tirou quem."),
+    comConfirmacao("Desfazer o sorteio", "Quem já abriu o papelzinho vai tirar outra pessoa no próximo sorteio. Desfazer mesmo?", "Sim, desfazer",
+      b => org(b, "Desfazendo…", "as_org_desfazer", {}, "Sorteio desfeito. As listas de presentes continuam salvas.")));
+  const botao = el("button", { class:"botao", type:"button", disabled:n < 3, onclick:() => org(botao, "Sorteando…", "as_org_sortear", {}, "Sorteio feito! Agora é só mandar o link no grupo.") }, "Sortear agora");
+  return el("section", { class:"secao" }, el("h2", {}, "Sortear"),
+    el("p", {}, n < 3 ? "Adicione pelo menos 3 pessoas para poder sortear."
+      : "Confira se os " + n + " nomes estão certos. As listas de presentes podem ser preenchidas antes ou depois do sorteio."), botao);
+}
+function secaoMensagem(){
+  const link = location.origin + location.pathname.replace(/index\.html$/,"");
+  const feito = !!painel.sorteado_em;
+  const faltam = painel.participantes.filter(p => !p.sugestoes).map(p => p.nome);
+  const convite = "🎁 *" + painel.nome + "*\n\n" + (feito ? "O sorteio já foi feito! Para ver quem você tirou:" : "Para participar:") +
+    "\n\n1. Toque neste link: " + link + "\n2. Toque no seu nome\n3. Crie uma senha de 4 números\n\nLá você também escreve o que quer ganhar. Pode colocar link e foto." +
+    (detalhesDaFesta(painel).length ? "\n\n" + detalhesDaFesta(painel).join("\n") : "");
+  const lembrete = "🎁 Falta gente escrever o que quer ganhar: *" + faltam.join(", ") + "*.\n\nÉ rapidinho: " + link;
+  const bloco = (titulo, texto) => el("div", { class:"bloco" }, el("h3", {}, titulo), el("p", { class:"mensagem" }, texto),
+    el("a", { class:"botao", href:"https://wa.me/?text=" + encodeURIComponent(texto), target:"_blank", rel:"noopener noreferrer" }, "Mandar no WhatsApp"),
+    el("button", { class:"botao claro", type:"button", onclick:async () => {
+      try { await navigator.clipboard.writeText(texto); recado("Mensagem copiada."); } catch { recado("Não deu para copiar. Selecione o texto e copie à mão.", true); } } }, "Copiar mensagem"));
+  const alguemEntrou = painel.participantes.some(p => p.entrou);
+  return el("section", { class:"bloco", id:"mensagens" }, el("h2", {}, "Mandar no grupo da família"),
+    !feito && el("p", { class:"ajuda" }, "Se sortear antes, uma mensagem só resolve tudo."),
+    bloco("Convite", convite), alguemEntrou && faltam.length > 0 && bloco("Lembrete para quem não fez a lista", lembrete));
+}
+
+/* ------------------------------ avisa quando o sorteio sai com o site aberto */
+async function conferirSorteio(){
+  if (document.hidden || !eu || modoOrganizador() || !pub || !pub.configurado) return;
+  let novo; try { novo = await banco("as_publico"); } catch { return; }
+  if (!eu || novo.sorteado_em === pub.sorteado_em) return;
+  pub = novo;
+  if (aba === "tirei") telaPessoal("tirei");
+  if (novo.sorteado_em) recado("O sorteio saiu! Toque em “Quem eu tirei”.");
+}
+setInterval(conferirSorteio, 45000);
+document.addEventListener("visibilitychange", conferirSorteio);
+window.addEventListener("hashchange", iniciar);
+iniciar();
+</script>
+</body>
+</html>
